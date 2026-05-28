@@ -1,0 +1,26 @@
+---
+- name: Configure router interfaces
+  hosts: routers
+  gather_facts: no
+
+  tasks:
+
+    - name: Configure LAN interface
+      ios_config:
+        parents: "interface {{ lan_interface }}"
+        lines:
+          - "description LAN interface"
+          - "ip address {{ lan_ip }} {{ lan_mask }}"
+          - "no shutdown"
+
+    - name: Configure transit interface
+      ios_config:
+        parents: "interface {{ transit_interface }}"
+        lines:
+          - "description Transit link to other router"
+          - "ip address {{ transit_ip }} {{ transit_mask }}"
+          - "no shutdown"
+
+    - name: Save configuration
+      ios_config:
+        save_when: always

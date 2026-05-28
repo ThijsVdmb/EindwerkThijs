@@ -1,0 +1,26 @@
+hostname {{ inventory_hostname }}
+no ip domain-lookup
+service password-encryption
+enable secret cisco
+banner motd ^C
+Authorized access only!
+^C
+
+vlan {{ vlan_id }}
+ name VLAN_{{ vlan_id }}
+
+interface Ethernet0/{{ trunk_port }}
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan {{ vlan_id }}
+ no shutdown
+
+interface Ethernet0/{{ access_port }}
+ switchport mode access
+ switchport access vlan {{ vlan_id }}
+ no shutdown
+
+line vty 0 4
+ password cisco
+ login
+ transport input ssh

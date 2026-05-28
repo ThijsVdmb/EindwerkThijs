@@ -1,0 +1,25 @@
+hostname {{ inventory_hostname }}
+no ip domain-lookup
+service password-encryption
+enable secret cisco
+banner motd ^C
+Authorized access only!
+^C
+
+interface Ethernet0/{{ trunk_interface }}.{{ vlan_id }}
+ encapsulation dot1q {{ vlan_id }}
+ ip address {{ ip_address }} {{ subnet_mask }}
+ no shutdown
+
+interface Ethernet0/{{ ospf_interface }}
+ ip address {{ ospf_ip }} {{ ospf_mask }}
+ no shutdown
+
+router ospf 1
+ network {{ vlan_network }} {{ wildcard_mask }} area 0
+ network {{ ospf_network }} {{ wildcard_mask }} area 0
+
+line vty 0 4
+ password cisco
+ login
+ transport input ssh

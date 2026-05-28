@@ -1,0 +1,44 @@
+---
+- name: Set hostname
+  ios_config:
+    lines:
+      - hostname {{ inventory_hostname }}
+
+- name: Configure domain name
+  ios_config:
+    lines:
+      - ip domain-name lab.local
+
+- name: Create admin user and enable secret
+  ios_config:
+    lines:
+      - username admin privilege 15 secret {{ admin_password }}
+      - enable secret {{ enable_secret }}
+
+- name: Generate RSA key
+  ios_config:
+    lines:
+      - crypto key generate rsa modulus 1024
+
+- name: Configure VTY lines for SSH
+  ios_config:
+    parents: line vty 0 4
+    lines:
+      - login local
+      - transport input ssh
+
+- name: Configure management interface
+  ios_config:
+    parents: "interface {{ mgmt_interface }}"
+    lines:
+      - ip address {{ mgmt_ip }} {{ mgmt_mask }}
+      - no shutdown
+
+- name: Configure default gateway
+  ios_config:
+    lines:
+      - ip default-gateway {{ mgmt_gw }}
+
+- name: Save configuration
+  ios_config:
+    save_when: always

@@ -1,0 +1,7 @@
+- name: Configure switch base settings
+  ios_config:
+    src: base_switch.j2
+
+- name: Save configuration
+  ios_config:
+    save_when: always

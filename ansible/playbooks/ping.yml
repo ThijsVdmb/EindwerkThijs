@@ -1,0 +1,8 @@
+---
+- name: Test SSH verbinding
+  hosts: all
+  gather_facts: no
+
+  tasks:
+    - name: Ping test
+      ping:

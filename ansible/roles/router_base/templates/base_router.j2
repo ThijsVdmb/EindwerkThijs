@@ -1,0 +1,12 @@
+!
+hostname {{ inventory_hostname }}
+!
+username admin privilege 15 secret {{ admin_password }}
+enable secret {{ enable_secret }}
+!
+banner motd text Unauthorized access prohibited text
+!
+line vty 0 4
+ login local
+ transport input ssh
+!

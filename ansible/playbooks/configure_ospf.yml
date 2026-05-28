@@ -1,0 +1,39 @@
+- name: Configure OSPF on all routers
+  hosts: routers
+  gather_facts: no
+
+  vars:
+    ospf_process_id: 1
+    ospf_area: 0
+
+  tasks:
+
+    - name: Enable OSPF process
+      ios_config:
+        lines:
+          - "router ospf {{ ospf_process_id }}"
+
+    - name: Advertise LAN network
+      ios_config:
+        parents: "router ospf {{ ospf_process_id }}"
+        lines:
+          - "network {{ lan_network }} area {{ ospf_area }}"
+      when: lan_network is defined
+
+    - name: Advertise transit network
+      ios_config:
+        parents: "router ospf {{ ospf_process_id }}"
+        lines:
+          - "network {{ transit_network }} area {{ ospf_area }}"
+      when: transit_network is defined
+
+    - name: Originate default route on R1
+      ios_config:
+        parents: "router ospf {{ ospf_process_id }}"
+        lines:
+          - "default-information originate"
+      when: inventory_hostname == "R1"
+
+    - name: Save configuration
+      ios_config:
+        save_when: always
